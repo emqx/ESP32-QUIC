@@ -103,6 +103,10 @@ We tested with ESP-IDF 6.0.0
    idf.py flash monitor
    ```
 
+   The demo connects to broker.emqx.io with a random username and logs it as `Username: emqx-...`.
+   broker.emqx.io gives each username its own topic space: to watch `esp32/quic/test` in another
+   client, such as MQTTX, connect that client with the logged username.
+
 ### Expected Build Output
 ```
 quic_demo.bin binary size 0x16d060 bytes. Smallest app partition is 0x1a9000 bytes. 0x3bfa0 bytes (14%) free.

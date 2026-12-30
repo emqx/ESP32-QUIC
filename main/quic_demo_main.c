@@ -12,6 +12,7 @@
 #include "esp_chip_info.h"
 #include "esp_flash.h"
 #include "esp_system.h"
+#include "esp_random.h"
 
 
 #include <time.h>
@@ -267,12 +268,21 @@ void combined_quic_mqtt_task(void *pvParameters)
     
     ESP_LOGI(TAG, "MQTT initialized, connecting to broker...");
 
+    // broker.emqx.io gives each username its own topic space. Use this
+    // username in every client that should exchange messages with this one.
+    char username[32];
+    snprintf(username, sizeof(username), "emqx-%08" PRIx32 "%08" PRIx32,
+             esp_random(), esp_random());
+    ESP_LOGI(TAG, "Username: %s", username);
+
     // Connect to the MQTT broker
     MQTTConnectInfo_t connectInfo;
     memset(&connectInfo, 0, sizeof(connectInfo));
     connectInfo.cleanSession = true;
     connectInfo.pClientIdentifier = "esp32_quic_client";
     connectInfo.clientIdentifierLength = strlen("esp32_quic_client");
+    connectInfo.pUserName = username;
+    connectInfo.userNameLength = strlen(username);
     
     // Add more debugging before MQTT connect
     ESP_LOGI(TAG, "About to call MQTT_Connect with:");
